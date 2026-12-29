@@ -432,7 +432,9 @@
           <a class="btn btn-success" href="GABARIT_BLOC4_MANAGEMENT_RH_RNCP37515.xlsx" download>📥 Gabarit Excel Bloc 4</a>
           <a class="btn" href="GABARIT_COPIE_WORD_RNCP37515.docx" download>📝 Gabarit Word Anti-Décalage</a>
           <a class="btn" href="GABARIT_PPT_DIRECTION_EDC3_RNCP37515.pptx" download>📽️ Gabarit PPT Direction (EDC3)</a>
-          <a class="btn btn-primary" href="SUJET_BLANC_01_BLOC4_EDC5_RNCP37515.pdf" target="_blank">🧪 Sujet Blanc n°1 (EDC5 · 3h)</a>
+          <a class="btn btn-primary" href="SUJET_BLANC_01_BLOC4_EDC5_RNCP37515.pdf" target="_blank">🧪 Sujet Blanc n°1 (EDC5)</a>
+          <a class="btn btn-primary" href="Sujet%20Blanc%20n%C2%B02%20%E2%80%94%20Bloc%204%20%C2%B7%20EDC6%20(Comp%C3%A9tences,%20Agile%20%26%20Diversit%C3%A9).pdf" target="_blank">🧪 Sujet Blanc n°2 (EDC6)</a>
+          <a class="btn btn-primary" href="Sujet%20Blanc%20n%C2%B03%20%E2%80%94%20Bloc%201%20%C2%B7%20EDC3%20(Pr%C3%A9visionnel%203%20Ans,%20Arbitrage,%20RSE%20%26%20RGPD).pdf" target="_blank">🧪 Sujet Blanc n°3 (EDC3)</a>
         </div>
       </div>
 
@@ -581,7 +583,8 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn-sm btn-primary" onclick="filterDocs('all')">Tous</button>
           <button class="btn-sm" onclick="filterDocs('maitre')">⭐ 6 PDF Maîtres</button>
-          <button class="btn-sm btn-success" onclick="filterDocs('gabarit')">📊 Gabarits Excel/Word</button>
+          <button class="btn-sm btn-success" onclick="filterDocs('gabarit')">📊 Gabarits</button>
+          <button class="btn-sm" onclick="filterDocs('blanc')">🧪 3 Sujets Blancs</button>
           <button class="btn-sm" onclick="filterDocs('b1')">Bloc 1</button>
           <button class="btn-sm" onclick="filterDocs('b4')">Bloc 4</button>
           <button class="btn-sm" onclick="filterDocs('web')">🌐 Sources officielles</button>
@@ -774,16 +777,18 @@ const VEILLE_DATA = [
 const DOCS_DATA = [
   { cat: "maitre", bloc: "Transversal", titre: "Doc 1/6 — Veille Réglementaire 2026–2027 & Règles d'Or", file: "Doc 1_6 — Veille Réglementaire 2026–2027 & Règles d'Or RNCP 37515.pdf", desc: "PCG 2026, Facturation élec., CSRD/Omnibus, RGPD/AI Act, EPP 2026, Recrutement." },
   { cat: "maitre", bloc: "Bloc 1", titre: "Doc 2/6 — EDC1 (C2) Diagnostic Stratégique & Risques", file: "Doc 2_6 — EDC1 (Bloc 1 · C2) Diagnostic Stratégique, Processus & Cartographie des Risques.pdf", desc: "Grille d'entretien, 6 cycles, matrice de criticité, BMC, anti-pièges EDC1." },
-  { cat: "maitre", bloc: "Bloc 1", titre: "Doc 3/6 — EDC2 (C3 & C4) Structuration Data & KPI", file: "Doc 3_6 — EDC2 (Bloc 1 · C3 & C4) Structuration Data, Tableau de Bord & Analyse.pdf", desc: "Nettoyage base, formules Excel, TDB, L123-14 vs L123-18, liquidité." },
-  { cat: "maitre", bloc: "Bloc 1", titre: "Doc 4/6 — EDC3 (C5) Prévisionnel 3 Ans, RSE & RGPD", file: "Doc 4_6 — EDC3 (Bloc 1 · C5) Prévisionnel 3 Ans, Scénarios, RSE & RGPD.pdf", desc: "Prévisionnel 3 ans, arbitrage VAN/TRI, CSRD/VSME, chiffrage RGPD art. 83." },
-  { cat: "maitre", bloc: "Bloc 4", titre: "Doc 5/6 — EDC5 (C1 & C2) Plan de Charges & Recrutement", file: "Doc 5_6 — EDC5 (Bloc 4 · C1 & C2) Plan de Charges, Objectifs SMART & Recrutement.pdf", desc: "SMART, back-up absences, KPIs chiffrés, grille 100 %, salaire marché, L1132-1." },
-  { cat: "maitre", bloc: "Bloc 4", titre: "Doc 6/6 — EDC6 (C3 & C4) Compétences & Management Agile", file: "Doc 6_6 — EDC6 (Bloc 4 · C3 & C4) Compétences, Conduite du Changement & Management Agile.pdf", desc: "Plan dev. compétences vs CPF, EPP 2026, handicap/Agefiph, Payette & Champagne." },
+  { cat: "maitre", bloc: "Bloc 1", titre: "Doc 3/6 — EDC2 (C3 & C4) Structuration Data & Tableaux de Bord", file: "Doc 3_6 — EDC2 (Bloc 1 · C3 & C4) Structuration Data, Tableaux de Bord & Analyse Financière.pdf", desc: "Nettoyage base, formules Excel, TDB, L123-14 vs L123-18, liquidité." },
+  { cat: "maitre", bloc: "Bloc 1", titre: "Doc 4/6 — EDC3 (C5) Prévisionnel 3 Ans, Scénarios, RSE & RGPD", file: "Doc 4_6 — EDC3 (Bloc 1 · C5) Prévisionnel 3 Ans, Scénarios Stratégiques, RSE & RGPD.pdf", desc: "Prévisionnel 3 ans, arbitrage VAN/TRI, CSRD/VSME, chiffrage RGPD art. 83." },
+  { cat: "maitre", bloc: "Bloc 4", titre: "Doc 5/6 — EDC5 (C1 & C2) Plan de Charges, KPIs & Recrutement", file: "Doc 5_6 — EDC5 (Bloc 4 · C1 & C2) Plan de Charges, Objectifs SMART, KPIs & Recrutement.pdf", desc: "SMART, back-up absences, KPIs chiffrés, grille 100 %, salaire marché, L1132-1." },
+  { cat: "maitre", bloc: "Bloc 4", titre: "Doc 6/6 — EDC6 (C3 & C4) Compétences, Agile & Diversité", file: "Doc 6_6 — EDC6 (Bloc 4 · C3 & C4) Compétences, Conduite du Changement, Agile & Diversité.pdf", desc: "Plan dev. compétences vs CPF, EPP 2026, handicap/Agefiph, Payette & Champagne." },
   { cat: "gabarit", bloc: "Bloc 1", titre: "📊 Gabarit Excel Bloc 1 (Ratios, Risques, Prév 3 ans, VAN/TRI, RGPD)", file: "GABARIT_BLOC1_FINANCE_RISQUES_RNCP37515.xlsx", desc: "Classeur vierge prêt à dupliquer avec formules automatiques, graphique, plafond RGPD art. 83 et onglet Déclaration IA." },
   { cat: "gabarit", bloc: "Bloc 4", titre: "📊 Gabarit Excel Bloc 4 (Plan de charge, Grille 100 %, Budget Compétences)", file: "GABARIT_BLOC4_MANAGEMENT_RH_RNCP37515.xlsx", desc: "Classeur vierge prêt à dupliquer avec calcul taux de charge, alerte surcharge, classement candidats pondéré et contrôle budget." },
   { cat: "gabarit", bloc: "Bloc 1", titre: "📽️ Gabarit PowerPoint Direction — EDC3 (8 slides 16:9)", file: "GABARIT_PPT_DIRECTION_EDC3_RNCP37515.pptx", desc: "Diaporama direction prêt à remplir : Synthèse, Prév 3 ans, Arbitrage VAN/TRI, RSE/CSRD Omnibus, RGPD art. 83, Roadmap & Déclaration IA." },
-  { cat: "gabarit", bloc: "Bloc 4", titre: "🧪 Sujet Blanc Chronométré n°1 — EDC5 (Vélodys Distribution · 3h)", file: "SUJET_BLANC_01_BLOC4_EDC5_RNCP37515.pdf", desc: "Simulation complète 3h calquée sur juillet 2026 : plan de charge, congés/départ, KPIs chiffrés, recrutement, grille 100 % et veille 2026–2027." },
   { cat: "gabarit", bloc: "Transversal", titre: "📝 Gabarit Copie Word Propre (Tableaux verrouillés + Déclaration IA)", file: "GABARIT_COPIE_WORD_RNCP37515.docx", desc: "Modèle Word A4 anti-décalage PDF avec en-tête INE, tableaux verrouillés, structure complète et bloc Déclaration IA 3 points." },
-  { cat: "b1", bloc: "Local", titre: "Index complet des fichiers (LISTE DES FICHIERS.xlsx)", file: "LISTE DES FICHIERS.xlsx", desc: "Inventaire complet des dossiers Local/ et Internet/ dans ESG-REVENGE." },
+  { cat: "blanc", bloc: "Bloc 4", titre: "🧪 Sujet Blanc n°1 — EDC5 (Vélodys Distribution · 3h)", file: "SUJET_BLANC_01_BLOC4_EDC5_RNCP37515.pdf", desc: "Simulation complète 3h : plan de charge, congés/départ, KPIs chiffrés, recrutement, grille 100 % et veille 2026–2027." },
+  { cat: "blanc", bloc: "Bloc 4", titre: "🧪 Sujet Blanc n°2 — EDC6 (Terralog SAS · 3h)", file: "Sujet Blanc n°2 — Bloc 4 · EDC6 (Compétences, Agile & Diversité).pdf", desc: "Simulation complète 3h : plan de développement des compétences (PDC vs CPF), EPP 2026, handicap/Agefiph et 6 étapes Payette & Champagne." },
+  { cat: "blanc", bloc: "Bloc 1", titre: "🧪 Sujet Blanc n°3 — EDC3 (Atelier Verdure Gourmande · 3h)", file: "Sujet Blanc n°3 — Bloc 1 · EDC3 (Prévisionnel 3 Ans, Arbitrage, RSE & RGPD).pdf", desc: "Simulation complète 3h : PCG 2026 (791 supprimé), prévisionnel 3 ans, VAN/TRI, CSRD/VSME et chiffrage RGPD art. 83." },
+  { cat: "localOnly", bloc: "Local", titre: "Index complet des fichiers (PC local uniquement)", file: "LISTE DES FICHIERS.xlsx", desc: "Accessible uniquement depuis le dossier local ESG-REVENGE sur le PC d'Ornella (exclu de GitHub par sécurité)." },
   { cat: "web", bloc: "Officiel", titre: "France Compétences — Fiche RNCP 37515", url: "https://www.francecompetences.fr/recherche/rncp/37515/", desc: "Référentiel officiel des compétences et critères d'évaluation." },
   { cat: "web", bloc: "Bloc 1", titre: "ANC — Plan Comptable Général (PCG 2026)", url: "https://www.anc.gouv.fr/", desc: "Texte officiel du PCG consolidé et règlements ANC 2022-06 / 2026-04." },
   { cat: "web", bloc: "Bloc 1", titre: "CNIL — RGPD (art. 32, 33, 83) & AI Act", url: "https://www.cnil.fr/", desc: "Fiches pratiques sécurité, violation 72h, recrutement 2 ans et IA." },
@@ -919,18 +924,21 @@ function renderVeille() {
 }
 
 function filterDocs(cat) {
+  const isLocal = window.location.protocol === "file:";
   const list = DOCS_DATA.filter(d => {
+    if (d.cat === "localOnly" && !isLocal) return false;
     if (cat === "all") return true;
     if (cat === "maitre") return d.cat === "maitre";
     if (cat === "gabarit") return d.cat === "gabarit";
+    if (cat === "blanc") return d.cat === "blanc";
     if (cat === "web") return d.cat === "web";
     if (cat === "b1") return d.bloc === "Bloc 1" || d.bloc === "Transversal";
     if (cat === "b4") return d.bloc === "Bloc 4" || d.bloc === "Transversal";
     return true;
   });
   document.getElementById("docsList").innerHTML = list.map(d => {
-    const href = d.url ? d.url : encodeURI("./" + d.file);
-    const label = d.url ? "🌐 Ouvrir le site officiel" : "📄 Ouvrir le fichier local";
+    const href = d.url ? d.url : ("./" + encodeURIComponent(d.file));
+    const label = d.url ? "🌐 Ouvrir le site officiel" : "📄 Ouvrir / Télécharger";
     return `
       <div class="card" style="margin-bottom:0;">
         <div class="flex-between">
