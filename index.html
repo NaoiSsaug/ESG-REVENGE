@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESG-REVENGE · Cockpit RNCP 37515 (Blocs 1 & 4)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-soft: #121a30;
+      --card: #16203a;
+      --card-hover: #1c2848;
+      --border: #263459;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #4f8cff;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a855f7;
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="light"] {
+      --bg: #f4f6fb;
+      --bg-soft: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f8fafc;
+      --border: #dbe3f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-2: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --purple: #7c3aed;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    /* TOPBAR */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.3px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .search-wrap {
+      flex: 1;
+      min-width: 240px;
+      max-width: 480px;
+      position: relative;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 9px 70px 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--accent); }
+    .search-kbd {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.72rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.1rem;
+      font-weight: 800;
+      min-width: 78px;
+      text-align: center;
+    }
+    .timer-display.warn { color: var(--warn); }
+    .timer-display.danger { color: var(--danger); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .timer-phase {
+      font-size: 0.75rem;
+      color: var(--muted);
+      max-width: 150px;
+      line-height: 1.2;
+    }
+    button, .btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+    button:hover, .btn:hover { background: var(--card-hover); border-color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.1); background: var(--accent); }
+    .btn-success { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-sm { padding: 4px 8px; font-size: 0.78rem; }
+
+    /* NAV TABS */
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 12px 20px;
+      overflow-x: auto;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* MAIN */
+    main {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card h2, .card h3 { margin-top: 0; margin-bottom: 10px; }
+    .card h2 { font-size: 1.15rem; }
+    .card h3 { font-size: 1rem; color: var(--accent); }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .pill-b1 { background: rgba(79,140,255,0.18); color: #7cb0ff; }
+    .pill-b4 { background: rgba(168,85,247,0.18); color: #d8b4fe; }
+    .pill-ok { background: rgba(34,197,94,0.18); color: #4ade80; }
+    .pill-warn { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .pill-danger { background: rgba(239,68,68,0.18); color: #f87171; }
+    [data-theme="light"] .pill-b1 { color: #1d4ed8; }
+    [data-theme="light"] .pill-b4 { color: #6d28d9; }
+    [data-theme="light"] .pill-ok { color: #15803d; }
+    [data-theme="light"] .pill-warn { color: #b45309; }
+    [data-theme="light"] .pill-danger { color: #b91c1c; }
+
+    /* CHECKLIST */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      background: var(--bg-soft);
+      cursor: pointer;
+    }
+    .check-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent-2);
+      cursor: pointer;
+    }
+    .check-item.done { opacity: 0.65; text-decoration: line-through; }
+    .progress-bar {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 14px;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* VEILLE */
+    .veille-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    @media (max-width: 720px) { .veille-row { grid-template-columns: 1fr; } }
+    .old-box {
+      background: rgba(239,68,68,0.09);
+      border: 1px solid rgba(239,68,68,0.35);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+    .new-box {
+      background: rgba(34,197,94,0.09);
+      border: 1px solid rgba(34,197,94,0.35);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    /* INPUTS & TABLES */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input[type="number"], input[type="text"], textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .kpi-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi-box .val { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+    .kpi-box .lbl { font-size: 0.75rem; color: var(--muted); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 8px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th { background: var(--bg-soft); }
+
+    /* SEARCH RESULTS OVERLAY */
+    #searchResults {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .sr-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .sr-item:last-child { border-bottom: none; }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent-2);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: none;
+      z-index: 999;
+      box-shadow: var(--shadow);
+    }
+    .alert-banner {
+      background: rgba(239,68,68,0.14);
+      border: 1px solid var(--danger);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">RNCP 37515</span>
+    <span>ESG-REVENGE · Cockpit Examen</span>
+  </div>
+
+  <div class="search-wrap">
+    <input id="globalSearch" type="text" placeholder="Rechercher : PCG, CSRD, EPP, RGPD, BFR, criticité, CPF, PDF..." />
+    <span class="search-kbd">Ctrl+K</span>
+  </div>
+
+  <div class="timer-box">
+    <div>
+      <div id="timerDisplay" class="timer-display">03:00:00</div>
+      <div id="timerPhase" class="timer-phase">Prêt · 3h00 chrono</div>
+    </div>
+    <button class="btn-primary btn-sm" id="timerToggle">▶ Start</button>
+    <button class="btn-sm" id="timerReset" title="Réinitialiser 3h">↺</button>
+  </div>
+
+  <button id="themeToggle" class="btn-sm" title="Changer de thème">☀️ / 🌙</button>
+</header>
+
+<nav id="mainNav">
+  <button class="tab-btn active" data-tab="dashboard">🎯 Tableau de bord</button>
+  <button class="tab-btn" data-tab="edc1">B1 · EDC1 Risques</button>
+  <button class="tab-btn" data-tab="edc2">B1 · EDC2 Data/KPI</button>
+  <button class="tab-btn" data-tab="edc3">B1 · EDC3 Prév/RSE</button>
+  <button class="tab-btn" data-tab="edc5">B4 · EDC5 Charge/RH</button>
+  <button class="tab-btn" data-tab="edc6">B4 · EDC6 Agile/Comp</button>
+  <button class="tab-btn" data-tab="veille">⚡ Veille 2026–2027</button>
+  <button class="tab-btn" data-tab="outils">🧮 Outils & Déclaration IA</button>
+  <button class="tab-btn" data-tab="biblio">📚 Coffre PDF</button>
+</nav>
+
+<main>
+  <div id="searchResults"></div>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="section active">
+    <div class="alert-banner">
+      <strong>🚨 PROTOCOLE ANTI-PIÈGES JUILLET 2026 :</strong>
+      (1) <strong>Zéro vide</strong> (« À définir » interdit → hypothèse pro sourcée) ·
+      (2) <strong>Déclaration IA en 3 points</strong> obligatoire (prompts + repris + analyse réflexive avec points exclus, zéro LaTeX brut) ·
+      (3) <strong>Dépôt Procertif à H-15 min</strong> avec nommage exact <code>[INE]_ECGA37_EDCx.pdf</code> + capture d’écran de confirmation.
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>🧭 Accès rapide aux 5 Cockpits d’épreuve</h2>
+        <div class="grid-2" style="gap:10px;">
+          <button onclick="openTab('edc1')">📊 <strong>EDC1</strong> · Bloc 1 C2 (Risques)</button>
+          <button onclick="openTab('edc2')">📈 <strong>EDC2</strong> · Bloc 1 C3/C4 (Data/KPI)</button>
+          <button onclick="openTab('edc3')">🌱 <strong>EDC3</strong> · Bloc 1 C5 (Prév/RSE/RGPD)</button>
+          <button onclick="openTab('edc5')">👥 <strong>EDC5</strong> · Bloc 4 C1/C2 (Charge/Recrut.)</button>
+          <button onclick="openTab('edc6')">🚀 <strong>EDC6</strong> · Bloc 4 C3/C4 (Compét./Agile)</button>
+          <button class="btn-primary" onclick="openTab('outils')">🤖 Générateur Déclaration IA</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>⏱️ Feuille de route des 3 heures (180 min)</h2>
+        <table>
+          <tr><th>Phase</th><th>Durée</th><th>Objectif strict</th></tr>
+          <tr><td><strong>1. Cadrage</strong></td><td>0h00 → 0h15</td><td>Lire toutes les questions, repérer les annexes & pièges calendaires, créer le fichier <code>[INE]_ECGA37_EDCx</code>.</td></tr>
+          <tr><td><strong>2. Production</strong></td><td>0h15 → 2h25</td><td>Traiter 100 % des questions (Excel + Word), noter les prompts IA au fil de l’eau, cocher la checklist RNCP.</td></tr>
+          <tr><td><strong>3. Relecture & IA</strong></td><td>2h25 → 2h45</td><td>Finaliser la Déclaration IA 3 points, vérifier 0 bug LaTeX, 0 tableau décalé, 0 faute sur les chiffres (<code>k€</code>, <code>-</code>, <code>%</code>).</td></tr>
+          <tr><td><strong>4. Procertif</strong></td><td>2h45 → 3h00</td><td>Export PDF, ouverture du PDF pour vérifier que la fin n’est pas coupée, dépôt Procertif + capture d’écran.</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>✅ Checklist bloquante des 20 dernières minutes (avant dépôt Procertif)</h2>
+      <div id="procertifChecklist"></div>
+      <button class="btn-sm" onclick="resetChecklist('procertif')">Réinitialiser cette checklist</button>
+    </div>
+  </section>
+
+  <!-- DYNAMIC EDC SECTIONS -->
+  <section id="edc1" class="section"></section>
+  <section id="edc2" class="section"></section>
+  <section id="edc3" class="section"></section>
+  <section id="edc5" class="section"></section>
+  <section id="edc6" class="section"></section>
+
+  <!-- VEILLE 2026-2027 -->
+  <section id="veille" class="section">
+    <div class="card">
+      <div class="flex-between">
+        <h2>⚡ Alerte Veille Réglementaire 2026–2027 (Ancien cours ❌ → Règle à jour ✅)</h2>
+        <span class="pill pill-ok">À jour Déc. 2026 / Mars 2027</span>
+      </div>
+      <p class="muted">Chaque carte ci-dessous corrige les anciens diapos ESG (2023–2025). Utilise Ctrl+K pour retrouver un article en 2 secondes.</p>
+    </div>
+    <div id="veilleContainer"></div>
+  </section>
+
+  <!-- OUTILS -->
+  <section id="outils" class="section">
+    <div class="grid-2">
+      <!-- Calculateur Finance -->
+      <div class="card">
+        <h2>🧮 Calculateur Express Finance (Bloc 1 · EDC1/2/3)</h2>
+        <p class="muted">Saisis tes montants en k€ pour revérifier instantanément tes ratios Excel.</p>
+        <div class="form-grid">
+          <div><label>CA HT (k€)</label><input type="number" id="f_ca" value="5000" oninput="calcFinance()"></div>
+          <div><label>Achats consommés HT (k€)</label><input type="number" id="f_achats" value="2200" oninput="calcFinance()"></div>
+          <div><label>EBE (k€)</label><input type="number" id="f_ebe" value="650" oninput="calcFinance()"></div>
+          <div><label>Résultat Net (k€)</label><input type="number" id="f_rn" value="310" oninput="calcFinance()"></div>
+          <div><label>Stocks (k€)</label><input type="number" id="f_stocks" value="420" oninput="calcFinance()"></div>
+          <div><label>Créances clients TTC (k€)</label><input type="number" id="f_clients" value="950" oninput="calcFinance()"></div>
+          <div><label>Dettes fournisseurs TTC (k€)</label><input type="number" id="f_fourn" value="540" oninput="calcFinance()"></div>
+          <div><label>TVA moyenne (%)</label><input type="number" id="f_tva" value="20" oninput="calcFinance()"></div>
+        </div>
+        <div class="kpi-grid" id="financeResults"></div>
+      </div>
+
+      <!-- Matrice de criticité -->
+      <div class="card">
+        <h2>🎯 Constructeur Matrice de Criticité (EDC1)</h2>
+        <p class="muted">Ajoute tes risques (Probabilité 1–4 × Impact 1–4) et copie le tableau prêt pour Word.</p>
+        <div class="form-grid">
+          <div><label>Cycle / Risque</label><input type="text" id="r_nom" placeholder="Ex: Achats - Facture non conforme"></div>
+          <div><label>Probabilité (1-4)</label><input type="number" id="r_prob" min="1" max="4" value="3"></div>
+          <div><label>Impact (1-4)</label><input type="number" id="r_imp" min="1" max="4" value="4"></div>
+          <div><label>Mesure de maîtrise</label><input type="text" id="r_mesure" placeholder="Ex: Plateforme agréée + double validation"></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <button class="btn-primary btn-sm" onclick="addRisk()">+ Ajouter le risque</button>
+          <button class="btn-sm" onclick="copyRisks()">📋 Copier le tableau</button>
+          <button class="btn-sm" onclick="clearRisks()">🗑️ Vider</button>
+        </div>
+        <table id="riskTable">
+          <thead><tr><th>Risque</th><th>P</th><th>I</th><th>Score</th><th>Niveau</th><th>Maîtrise</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Générateur Déclaration IA -->
+    <div class="card">
+      <h2>🤖 Générateur « Déclaration IA 3 points » (Obligatoire sur les 5 EDC)</h2>
+      <p class="muted">Remplis au fil de l’épreuve, puis clique sur Copier pour coller un bloc irréprochable en fin de copie Word.</p>
+      <div class="form-grid">
+        <div>
+          <label>Outil(s) utilisé(s)</label>
+          <input type="text" id="ia_outils" value="Gemini (Notebook RNCP 37515) et Claude Pro">
+        </div>
+        <div>
+          <label>Épreuve concernée</label>
+          <select id="ia_edc">
+            <option>EDC1 — Bloc 1 (C2)</option>
+            <option>EDC2 — Bloc 1 (C3/C4)</option>
+            <option>EDC3 — Bloc 1 (C5)</option>
+            <option>EDC5 — Bloc 4 (C1/C2)</option>
+            <option>EDC6 — Bloc 4 (C3/C4)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label>1. Prompts exacts rédigés</label>
+          <textarea id="ia_prompts" placeholder="- Prompt 1 : Structure de la cartographie des risques selon les 6 cycles...&#10;- Prompt 2 : Vérification des articles du Code du travail sur la non-discrimination..."></textarea>
+        </div>
+        <div>
+          <label>2. Éléments générés et repris</label>
+          <textarea id="ia_repris" placeholder="- Trame de tableau de criticité (Probabilité x Impact)&#10;- Rappel des articles L1132-1 et L6315-1 du Code du travail"></textarea>
+        </div>
+        <div>
+          <label>3. Analyse réflexive (vérifié, corrigé, EXCLU)</label>
+          <textarea id="ia_reflex" placeholder="- Vérifié : recalcul manuel de tous les ratios dans Excel&#10;- Corrigé : adaptation des dates aux contraintes du sujet&#10;- Exclu : recommandations génériques hors contexte de l'entreprise"></textarea>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="btn-success" onclick="copyIADeclaration()">📋 Copier la Déclaration IA formatée pour Word</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BIBLIOTHEQUE PDF -->
+  <section id="biblio" class="section">
+    <div class="card">
+      <div class="flex-between">
+        <h2>📚 Coffre-fort PDF & Dossiers locaux (`ESG-REVENGE`)</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-sm btn-primary" onclick="filterDocs('all')">Tous</button>
+          <button class="btn-sm" onclick="filterDocs('maitre')">⭐ 6 PDF Maîtres</button>
+          <button class="btn-sm" onclick="filterDocs('b1')">Bloc 1</button>
+          <button class="btn-sm" onclick="filterDocs('b4')">Bloc 4</button>
+          <button class="btn-sm" onclick="filterDocs('web')">🌐 Sources officielles</button>
+        </div>
+      </div>
+      <p class="muted">Pose ce fichier <code>index.html</code> directement à la racine de ton dossier <code>ESG-REVENGE</code> : les boutons ci-dessous ouvrent tes 6 PDF maîtres instantanément, même hors-ligne.</p>
+      <div id="docsList" class="grid-2" style="margin-top:12px;"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast">Copié !</div>
+
+<script>
+/* ===================== DATA ===================== */
+const PROCERTIF_ITEMS = [
+  "100 % des questions du sujet sont présentes dans le PDF final (aucune fin coupée).",
+  "Ouverture visuelle du PDF exporté : aucun tableau décalé, aucun code LaTeX brut.",
+  "Vérification des chiffres clés : signes « - », unités « k€ » / « % », cohérence texte ↔ Excel.",
+  "Zéro case vide « À définir » ou « Non déterminable » (hypothèses pro sourcées).",
+  "Déclaration IA complète en 3 points (prompts + repris + analyse réflexive avec points exclus).",
+  "Aucune consigne IA résiduelle laissée dans Word ou dans les onglets Excel.",
+  "Nommage exact du fichier : [INE]_ECGA37_EDCx.pdf (sans le mot _INE_).",
+  "Dépôt effectué sur Procertif à H-15 min + capture d'écran de confirmation enregistrée."
+];
+
+const EDC_DATA = {
+  edc1: {
+    code: "EDC1", bloc: "Bloc 1 · C2", pill: "pill-b1",
+    titre: "Diagnostic stratégique, Processus & Cartographie des risques",
+    pieges: [
+      "En juillet 2026, Q4, Q5 et Q6 (45 % du sujet) ont disparu du PDF final : surveille le chrono dès H+1h15.",
+      "Nomme explicitement chaque cycle (Ventes, Achats, Stocks, Paie, Trésorerie, SI/RGPD) et rédige la note détaillée demandée.",
+      "Assure la cohérence exacte du BFR entre toutes les questions (précise si dettes fiscales/sociales incluses ou non).",
+      "Zéro code LaTeX brut dans Word (écris : DIO = (Stocks / Achats consommés) × 365)."
+    ],
+    checklist: [
+      "Grille d'entretien structurée : cible, objectif/rôle de l'entretien, questions ciblées.",
+      "Cartographie des 6 cycles métiers nommés + note explicative par cycle.",
+      "Matrice de criticité (Probabilité × Impact) hiérarchisée + mesures de maîtrise concrètes.",
+      "Intégration des risques 2026 : facturation électronique (sept. 2026), PCG 2026, RGPD/cyber.",
+      "Business Model Canvas / diagnostic stratégique complet + leviers de création de valeur.",
+      "Plan d'actions priorisé (responsable, délai, KPI de suivi) + Déclaration IA 3 points."
+    ],
+    prompt: `Agis en expert RNCP 37515 Bloc 1 (C2 - EDC1). À partir du sujet ci-dessous :
+1. Vérifie tous les cycles métiers à couvrir et liste les risques majeurs (incluant facturation électronique 2026, PCG 2026 et RGPD).
+2. Construis une matrice de criticité (Probabilité 1-4 × Impact 1-4) triée par priorité avec mesures de maîtrise concrètes.
+3. Vérifie la cohérence de tous les ratios (BFR, DSO, DIO, DPO) sans aucun code LaTeX brut.
+4. Propose un Business Model Canvas et un plan d'actions priorisé. Zéro case "À définir".`
+  },
+  edc2: {
+    code: "EDC2", bloc: "Bloc 1 · C3 & C4", pill: "pill-b1",
+    titre: "Structuration Data, Tableau de bord & Analyse financière",
+    pieges: [
+      "Distingue bien Code de commerce art. L123-14 + PCG art. 121-1 (régularité, sincérité, image fidèle) vs L123-18 (règles d'évaluation).",
+      "Signale toute incohérence comptable de l'énoncé (ex. RN > REX inexpliqué, écart BFR bilan vs contexte) : posture d'auditeur M2.",
+      "Vérifie les signes « - » sur les variations négatives (ex. -10,5 % et non 10,5 %) et la numérotation des questions.",
+      "Conserve toutes les formules dynamiques Excel (RECHERCHEX, SOMME.SI.ENS, TCD) et cite les sources dans le PDF."
+    ],
+    checklist: [
+      "Audit et nettoyage de la base de données (doublons, formats, valeurs aberrantes) documentés.",
+      "Tableau de bord Excel autonome et dynamique (KPIs, graphiques lisibles, zéro erreur #REF!/#N/A).",
+      "Analyse critique de la liquidité / solvabilité / BFR (ne pas se fier au seul ratio apparent).",
+      "Références PCG 2026 (ANC 2022-06 : suppression transferts 79x, résultat exceptionnel restrictif) et L123-14 / L123-18.",
+      "Rapport d'analyse direction structuré + recommandations chiffrées + Déclaration IA 3 points."
+    ],
+    prompt: `Agis en expert RNCP 37515 Bloc 1 (C3/C4 - EDC2). Pour ce sujet :
+1. Liste les contrôles de qualité de données à effectuer sur le fichier Excel/CSV.
+2. Propose l'architecture du tableau de bord (KPIs prioritaires, formules Excel exactes en français, graphiques pertinents).
+3. Rédige l'analyse financière critique en citant PCG 2026 (art. 121-1) et Code de commerce (L123-14 vs L123-18), et signale toute anomalie chiffrée du sujet.`
+  },
+  edc3: {
+    code: "EDC3", bloc: "Bloc 1 · C5", pill: "pill-b1",
+    titre: "Prévisionnel 3 ans, Scénarios stratégiques, RSE & RGPD",
+    pieges: [
+      "En juillet 2026, la dernière phrase du PDF a été coupée net et des chiffres ont été cassés (53 k€ au lieu de 520 k€, 12500 au lieu de 125 k€) : relecture obligatoire du PDF.",
+      "RGPD : ne JAMAIS écrire « sanction non déterminable » → chiffre immédiatement le plafond art. 83 RGPD (2 % CA / 10 M€ art. 32 ; 4 % CA / 20 M€ manquements graves) + budget remédiation.",
+      "Vérifie que les plages de données des graphiques Excel ne sont pas décalées d'une colonne.",
+      "CSRD : intègre la Directive Omnibus (seuils 1 000 sal. / 450 M€ CA, ESRS révisées 2027, norme volontaire VSME pour PME)."
+    ],
+    checklist: [
+      "Compte de résultat & trésorerie prévisionnels sur 3 ans cohérents au centime près avec le texte.",
+      "Comparaison chiffrée des scénarios d'investissement (VAN, TRI, délai de récupération, impact BFR/CAF).",
+      "Volet RSE à jour : CSRD / Omnibus / VSME, impacts ESG chiffrés et feuille de route.",
+      "Volet RGPD & AI Act chiffré : art. 32, notification 72h (art. 33), plafond art. 83 (2 % / 4 % CA), coût de mise en conformité.",
+      "Synthèse direction / diaporama clair + conclusion complète + Déclaration IA 3 points."
+    ],
+    prompt: `Agis en expert RNCP 37515 Bloc 1 (C5 - EDC3). Pour ce cas :
+1. Vérifie les calculs du prévisionnel 3 ans et arbitre les scénarios d'investissement (rentabilité, autofinancement, BFR).
+2. Chiffre le risque RGPD avec l'art. 83 (2 % / 4 % du CA) et intègre la veille CSRD/Omnibus (ESRS révisées, VSME).
+3. Produis une note de synthèse direction complète, sans aucun code LaTeX ni chiffre approximatif.`
+  },
+  edc5: {
+    code: "EDC5", bloc: "Bloc 4 · C1 & C2", pill: "pill-b4",
+    titre: "Plan de charges, Objectifs SMART, KPI & Recrutement",
+    pieges: [
+      "FATAL en juillet 2026 : « À définir avec les RH / DG » sur les pondérations, notes, salaire et KPI → INTERDIT. Fixe toujours une pondération total = 100 %, une fourchette salariale sourcée (APEC/Hays) et des cibles KPI chiffrées (J+5, >= 99 %).",
+      "Vérifie que les 3 enjeux du poste (technique, relationnel, stratégique) passent bien de l'Excel au PDF final.",
+      "Gère les absences/congés dans le plan de charge (prévoir un back-up pour chaque collaborateur absent) et explique la capacité résiduelle.",
+      "Cite le socle légal recrutement : art. L1132-1 (non-discrimination), L1221-6, CNIL (CV 2 ans), transparence salariale (Directive 2023/970), AI Act (tri CV haut risque)."
+    ],
+    checklist: [
+      "Objectifs SMART alignés sur les bons projets/annexes, tous chiffrés et datés.",
+      "Plan de charge réaliste intégrant absences/congés (back-up) et charge récurrente hors projets.",
+      "KPIs de pilotage avec cibles mesurables précises (zéro « À définir »).",
+      "Processus de recrutement complet : fiche de poste, 3 enjeux, canaux, grille pondérée = 100 %, salaire de marché sourcé, onboarding.",
+      "Conformité juridique recrutement : art. L1132-1, L1221-6, CNIL 2 ans, transparence salariale, AI Act.",
+      "Tableaux vérifiés dans le PDF (zéro décalage) + Déclaration IA 3 points (zéro consigne résiduelle)."
+    ],
+    prompt: `Agis en expert RNCP 37515 Bloc 4 (C1/C2 - EDC5). Pour ce cas :
+1. Rédige les objectifs SMART chiffrés et le plan de charge en intégrant les congés/absences et les back-ups.
+2. Fixe des cibles KPI mesurables (aucun "À définir").
+3. Construis la fiche de poste (avec 3 enjeux), la grille d'évaluation pondérée à 100 %, une fourchette salariale de marché sourcée (APEC/Hays) et le cadre légal complet (L1132-1, L1221-6, CNIL 2 ans, transparence salariale 2026).`
+  },
+  edc6: {
+    code: "EDC6", bloc: "Bloc 4 · C3 & C4", pill: "pill-b4",
+    titre: "Développement des compétences, Conduite du changement & Agile",
+    pieges: [
+      "Cohérence calendrier : toutes les formations critiques et objectifs doivent être achevés AVANT la date de démarrage du contrat/projet (et gérer les congés d'été).",
+      "Formation obligatoire pour le poste = Plan de développement des compétences (employeur/OPCO), JAMAIS le CPF (initiative salarié).",
+      "Respecte strictement les contraintes individuelles : télétravail, senior 58-59 ans (EPP fin de carrière + transfert de savoirs), handicap (choisir l'outil le mieux noté en accessibilité + Agefiph / référent handicap).",
+      "Co-développement = 6 étapes de Payette & Champagne (ne pas confondre avec MoSCoW). Prévoir un back-up sur tout homme-clé."
+    ],
+    checklist: [
+      "Matrice de compétences et plan de formation respectant le budget et le calendrier AVANT le lancement.",
+      "Financement correct : Plan de développement des compétences / OPCO (vs CPF) + EPP 2026 (art. L6315-1 : 4 ans / 8 ans / 45 ans / 58-59 ans).",
+      "Gestion de la diversité & handicap : outil collaboratif accessible, aménagements concrets, Agefiph, OETH 6 %.",
+      "Plan de back-up homme-clé + gestion des congés sur toute la durée du projet.",
+      "Conduite du changement (Kotter / ADKAR), rituels agiles (Scrum) et co-développement (6 étapes Payette & Champagne).",
+      "Relecture orthographe/titres de colonnes + Déclaration IA 3 points."
+    ],
+    prompt: `Agis en expert RNCP 37515 Bloc 4 (C3/C4 - EDC6). Pour ce cas :
+1. Vérifie toutes les dates clés (démarrage, congés d'été), le budget formation et le risque homme-clé.
+2. Construis le plan de développement des compétences (employeur/OPCO, pas CPF) en intégrant l'EPP 2026 (art. L6315-1) et les contraintes individuelles (télétravail, senior, handicap/accessibilité/Agefiph).
+3. Propose les rituels agiles et un atelier de co-développement structuré selon les 6 étapes de Payette & Champagne.`
+  }
+};
+
+const VEILLE_DATA = [
+  {
+    bloc: "Bloc 1", tag: "PCG 2026",
+    titre: "Plan Comptable Général — Réforme ANC 2022-06 & 2026-04",
+    old: "Comptes de transfert de charges (791, 796, 797) utilisés ; définition large du résultat exceptionnel ; confusion L123-18 / image fidèle.",
+    now: "Transferts de charges 79x SUPPRIMÉS depuis le 01/01/2025 (PCG 2026). Résultat exceptionnel réservé aux événements majeurs et inhabituels. Image fidèle = Code de commerce art. L123-14 & PCG art. 121-1 (L123-18 = règles d'évaluation)."
+  },
+  {
+    bloc: "Bloc 1", tag: "Facturation",
+    titre: "Facturation électronique & E-reporting",
+    old: "Simple PDF envoyé par e-mail considéré comme facture électronique ; calendrier flou ou reporté sans date.",
+    now: "01/09/2026 : réception obligatoire pour TOUTES les entreprises + émission/e-reporting pour GE et ETI via plateforme agréée (Factur-X/UBL/CII). 01/09/2027 : émission étendue aux PME/TPE."
+  },
+  {
+    bloc: "Bloc 1", tag: "CSRD / RSE",
+    titre: "CSRD, Directive Omnibus & Norme VSME",
+    old: "CSRD obligatoire dès 250 salariés / 50 M€ CA avec normes sectorielles obligatoires.",
+    now: "Directive Omnibus : relèvement des seuils vers 1 000 salariés et 450 M€ CA (~80 % d'entreprises sorties), abandon des normes sectorielles, ESRS révisées au 01/01/2027, norme volontaire VSME pour les PME."
+  },
+  {
+    bloc: "Bloc 1", tag: "RGPD & AI Act",
+    titre: "Sanctions RGPD (art. 83) & AI Act (UE 2024/1689)",
+    old: "Sanction RGPD qualifiée de « non déterminable » ; absence de mention de l'AI Act.",
+    now: "RGPD art. 83 : jusqu'à 10 M€ ou 2 % CA mondial (sécurité art. 32) et 20 M€ ou 4 % CA mondial (manquements graves) ; notification CNIL sous 72h (art. 33). AI Act : AI literacy obligatoire, scoring crédit/RH = haut risque (supervision humaine, anti-biais)."
+  },
+  {
+    bloc: "Bloc 4", tag: "EPP 2026",
+    titre: "Entretien de Parcours Professionnel (art. L6315-1)",
+    old: "« Entretien professionnel » tous les 2 ans et état des lieux récapitulatif tous les 6 ans.",
+    now: "Depuis le 01/10/2026 : 1er EPP dans l'année d'embauche, puis tous les 4 ans (au lieu de 2), bilan tous les 8 ans (au lieu de 6), + entretiens mi-carrière (45 ans) et fin de carrière (58–59 ans / avant 60 ans)."
+  },
+  {
+    bloc: "Bloc 4", tag: "Formation",
+    titre: "Plan de développement des compétences vs CPF",
+    old: "Utiliser le CPF du salarié pour financer une formation obligatoire liée au poste (Excel, ERP, ZFE).",
+    now: "Formation nécessaire au poste = Plan de développement des compétences (employeur / OPCO, temps de travail et salaire maintenus). CPF = initiative exclusive du salarié (jamais imposable)."
+  },
+  {
+    bloc: "Bloc 4", tag: "Recrutement",
+    titre: "Non-discrimination, CNIL & Transparence salariale",
+    old: "Salaire « à définir », absence de référence légale sur la sélection des candidats.",
+    now: "Art. L1132-1 (non-discrimination), L1221-6 (lien direct avec l'emploi), CNIL (CV conservés max 2 ans), Directive UE 2023/970 (transparence salariale dès le recrutement, fin de la question sur l'historique salarial)."
+  },
+  {
+    bloc: "Bloc 4", tag: "Handicap & Agile",
+    titre: "OETH, Accessibilité & Co-développement",
+    old: "Choix d'outils sans vérifier l'accessibilité ; confusion MoSCoW / co-développement.",
+    now: "OETH = 6 % (>= 20 salariés), Agefiph, référent handicap, choix d'outils accessibles (ex. Notion / Teams sous-titrage). Co-développement = 6 étapes de Payette & Champagne."
+  }
+];
+
+const DOCS_DATA = [
+  { cat: "maitre", bloc: "Transversal", titre: "Doc 1/6 — Veille Réglementaire 2026–2027 & Règles d'Or", file: "Doc 1_6 — Veille Réglementaire 2026–2027 & Règles d'Or RNCP 37515.pdf", desc: "PCG 2026, Facturation élec., CSRD/Omnibus, RGPD/AI Act, EPP 2026, Recrutement." },
+  { cat: "maitre", bloc: "Bloc 1", titre: "Doc 2/6 — EDC1 (C2) Diagnostic Stratégique & Risques", file: "Doc 2_6 — EDC1 (Bloc 1 · C2) Diagnostic Stratégique, Processus & Cartographie des Risques.pdf", desc: "Grille d'entretien, 6 cycles, matrice de criticité, BMC, anti-pièges EDC1." },
+  { cat: "maitre", bloc: "Bloc 1", titre: "Doc 3/6 — EDC2 (C3 & C4) Structuration Data & KPI", file: "Doc 3_6 — EDC2 (Bloc 1 · C3 & C4) Structuration Data, Tableau de Bord & Analyse.pdf", desc: "Nettoyage base, formules Excel, TDB, L123-14 vs L123-18, liquidité." },
+  { cat: "maitre", bloc: "Bloc 1", titre: "Doc 4/6 — EDC3 (C5) Prévisionnel 3 Ans, RSE & RGPD", file: "Doc 4_6 — EDC3 (Bloc 1 · C5) Prévisionnel 3 Ans, Scénarios, RSE & RGPD.pdf", desc: "Prévisionnel 3 ans, arbitrage VAN/TRI, CSRD/VSME, chiffrage RGPD art. 83." },
+  { cat: "maitre", bloc: "Bloc 4", titre: "Doc 5/6 — EDC5 (C1 & C2) Plan de Charges & Recrutement", file: "Doc 5_6 — EDC5 (Bloc 4 · C1 & C2) Plan de Charges, Objectifs SMART & Recrutement.pdf", desc: "SMART, back-up absences, KPIs chiffrés, grille 100 %, salaire marché, L1132-1." },
+  { cat: "maitre", bloc: "Bloc 4", titre: "Doc 6/6 — EDC6 (C3 & C4) Compétences & Management Agile", file: "Doc 6_6 — EDC6 (Bloc 4 · C3 & C4) Compétences, Conduite du Changement & Management Agile.pdf", desc: "Plan dev. compétences vs CPF, EPP 2026, handicap/Agefiph, Payette & Champagne." },
+  { cat: "b1", bloc: "Local", titre: "Index complet des fichiers (LISTE DES FICHIERS.xlsx)", file: "LISTE DES FICHIERS.xlsx", desc: "Inventaire complet des dossiers Local/ et Internet/ dans ESG-REVENGE." },
+  { cat: "web", bloc: "Officiel", titre: "France Compétences — Fiche RNCP 37515", url: "https://www.francecompetences.fr/recherche/rncp/37515/", desc: "Référentiel officiel des compétences et critères d'évaluation." },
+  { cat: "web", bloc: "Bloc 1", titre: "ANC — Plan Comptable Général (PCG 2026)", url: "https://www.anc.gouv.fr/", desc: "Texte officiel du PCG consolidé et règlements ANC 2022-06 / 2026-04." },
+  { cat: "web", bloc: "Bloc 1", titre: "CNIL — RGPD (art. 32, 33, 83) & AI Act", url: "https://www.cnil.fr/", desc: "Fiches pratiques sécurité, violation 72h, recrutement 2 ans et IA." },
+  { cat: "web", bloc: "Bloc 1", titre: "Portail RSE / Économie.gouv — CSRD & Facturation", url: "https://www.economie.gouv.fr/", desc: "Dossiers officiels CSRD/Omnibus et Facturation électronique 2026–2027." },
+  { cat: "web", bloc: "Bloc 4", titre: "Code du travail numérique & Légifrance", url: "https://code.travail.gouv.fr/", desc: "Articles L1132-1, L1221-6, L6315-1 (EPP 2026) et transparence salariale." },
+  { cat: "web", bloc: "Bloc 4", titre: "Agefiph — Handicap & Aménagements en entreprise", url: "https://www.agefiph.fr/", desc: "OETH 6 %, aides financières, référent handicap et accessibilité." }
+];
+
+/* ===================== RENDERING ===================== */
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(() => t.style.display = "none", 2200);
+}
+
+function openTab(tabId) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  const sec = document.getElementById(tabId);
+  if (sec) sec.classList.add("active");
+  const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+  if (btn) btn.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll(".tab-btn").forEach(b => {
+  b.addEventListener("click", () => openTab(b.dataset.tab));
+});
+
+function renderChecklist(containerId, key, items) {
+  const saved = JSON.parse(localStorage.getItem("chk_" + key) || "{}");
+  const el = document.getElementById(containerId);
+  const doneCount = items.filter((_, i) => saved[i]).length;
+  const pct = Math.round((doneCount / items.length) * 100);
+  el.innerHTML = `
+    <div class="flex-between">
+      <span class="muted">Progression : <strong>${doneCount}/${items.length}</strong> (${pct}%)</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    ${items.map((txt, i) => `
+      <label class="check-item ${saved[i] ? 'done' : ''}">
+        <input type="checkbox" ${saved[i] ? 'checked' : ''} onchange="toggleCheck('${containerId}','${key}',${i})" />
+        <span>${txt}</span>
+      </label>
+    `).join("")}
+  `;
+}
+
+function toggleCheck(containerId, key, idx) {
+  const saved = JSON.parse(localStorage.getItem("chk_" + key) || "{}");
+  saved[idx] = !saved[idx];
+  localStorage.setItem("chk_" + key, JSON.stringify(saved));
+  const items = key === "procertif" ? PROCERTIF_ITEMS : EDC_DATA[key].checklist;
+  renderChecklist(containerId, key, items);
+}
+
+function resetChecklist(key) {
+  localStorage.removeItem("chk_" + key);
+  const containerId = key === "procertif" ? "procertifChecklist" : "chk_" + key;
+  const items = key === "procertif" ? PROCERTIF_ITEMS : EDC_DATA[key].checklist;
+  renderChecklist(containerId, key, items);
+  toast("Checklist réinitialisée");
+}
+
+function renderEDCs() {
+  Object.entries(EDC_DATA).forEach(([key, d]) => {
+    const sec = document.getElementById(key);
+    sec.innerHTML = `
+      <div class="card">
+        <div class="flex-between">
+          <div>
+            <span class="pill ${d.pill}">${d.bloc}</span>
+            <h2 style="margin-top:6px;">${d.code} — ${d.titre}</h2>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary btn-sm" onclick="copyPrompt('${key}')">📋 Copier le Prompt Express</button>
+            <button class="btn-sm" onclick="openTab('outils')">🤖 Déclaration IA</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>⚠️ Anti-pièges juillet 2026 (à surveiller en priorité)</h3>
+          <ul style="padding-left:18px;margin:0;">
+            ${d.pieges.map(p => `<li style="margin-bottom:8px;">${p}</li>`).join("")}
+          </ul>
+        </div>
+        <div class="card">
+          <div class="flex-between">
+            <h3>✅ Checklist France Compétences (${d.code})</h3>
+            <button class="btn-sm" onclick="resetChecklist('${key}')">↺ Reset</button>
+          </div>
+          <div id="chk_${key}"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💬 Prompt Express prêt pour Gemini / Claude</h3>
+        <pre style="white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border);font-size:0.84rem;margin:0;">${d.prompt}</pre>
+      </div>
+    `;
+    renderChecklist("chk_" + key, key, d.checklist);
+  });
+}
+
+function copyPrompt(key) {
+  navigator.clipboard.writeText(EDC_DATA[key].prompt);
+  toast("Prompt " + EDC_DATA[key].code + " copié !");
+}
+
+function renderVeille() {
+  document.getElementById("veilleContainer").innerHTML = VEILLE_DATA.map(v => `
+    <div class="card">
+      <div class="flex-between">
+        <h3 style="margin:0;">${v.titre}</h3>
+        <div>
+          <span class="pill ${v.bloc === 'Bloc 1' ? 'pill-b1' : 'pill-b4'}">${v.bloc}</span>
+          <span class="pill pill-warn">${v.tag}</span>
+        </div>
+      </div>
+      <div class="veille-row">
+        <div class="old-box"><strong>❌ Ancien cours (à éviter) :</strong><br>${v.old}</div>
+        <div class="new-box"><strong>✅ Règle 2026–2027 (à citer) :</strong><br>${v.now}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function filterDocs(cat) {
+  const list = DOCS_DATA.filter(d => {
+    if (cat === "all") return true;
+    if (cat === "maitre") return d.cat === "maitre";
+    if (cat === "web") return d.cat === "web";
+    if (cat === "b1") return d.bloc === "Bloc 1" || d.bloc === "Transversal";
+    if (cat === "b4") return d.bloc === "Bloc 4" || d.bloc === "Transversal";
+    return true;
+  });
+  document.getElementById("docsList").innerHTML = list.map(d => {
+    const href = d.url ? d.url : encodeURI("./" + d.file);
+    const label = d.url ? "🌐 Ouvrir le site officiel" : "📄 Ouvrir le fichier local";
+    return `
+      <div class="card" style="margin-bottom:0;">
+        <div class="flex-between">
+          <span class="pill ${d.bloc === 'Bloc 1' ? 'pill-b1' : d.bloc === 'Bloc 4' ? 'pill-b4' : 'pill-ok'}">${d.bloc}</span>
+        </div>
+        <h3 style="margin:8px 0 4px;">${d.titre}</h3>
+        <p class="muted" style="margin:0 0 12px;">${d.desc}</p>
+        <a class="btn btn-primary btn-sm" href="${href}" target="_blank" rel="noopener">${label}</a>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ===================== FINANCE CALC ===================== */
+function calcFinance() {
+  const ca = +document.getElementById("f_ca").value || 0;
+  const achats = +document.getElementById("f_achats").value || 0;
+  const ebe = +document.getElementById("f_ebe").value || 0;
+  const rn = +document.getElementById("f_rn").value || 0;
+  const stocks = +document.getElementById("f_stocks").value || 0;
+  const clients = +document.getElementById("f_clients").value || 0;
+  const fourn = +document.getElementById("f_fourn").value || 0;
+  const tva = 1 + ((+document.getElementById("f_tva").value || 20) / 100);
+
+  const bfr = stocks + clients - fourn;
+  const bfrJ = ca > 0 ? (bfr / ca) * 365 : 0;
+  const dso = ca > 0 ? (clients / (ca * tva)) * 365 : 0;
+  const dio = achats > 0 ? (stocks / achats) * 365 : 0;
+  const dpo = achats > 0 ? (fourn / (achats * tva)) * 365 : 0;
+  const margeEbe = ca > 0 ? (ebe / ca) * 100 : 0;
+  const margeNet = ca > 0 ? (rn / ca) * 100 : 0;
+
+  document.getElementById("financeResults").innerHTML = `
+    <div class="kpi-box"><div class="val">${bfr.toFixed(0)} k€</div><div class="lbl">BFR d'exploitation</div></div>
+    <div class="kpi-box"><div class="val">${bfrJ.toFixed(1)} j</div><div class="lbl">BFR en jours de CA</div></div>
+    <div class="kpi-box"><div class="val">${dso.toFixed(1)} j</div><div class="lbl">DSO (Clients TTC)</div></div>
+    <div class="kpi-box"><div class="val">${dio.toFixed(1)} j</div><div class="lbl">DIO (Stocks)</div></div>
+    <div class="kpi-box"><div class="val">${dpo.toFixed(1)} j</div><div class="lbl">DPO (Fourn. TTC)</div></div>
+    <div class="kpi-box"><div class="val">${margeEbe.toFixed(1)} %</div><div class="lbl">Taux d'EBE</div></div>
+    <div class="kpi-box"><div class="val">${margeNet.toFixed(1)} %</div><div class="lbl">Marge nette</div></div>
+  `;
+}
+
+/* ===================== RISKS MATRIX ===================== */
+let risks = [];
+function renderRisks() {
+  risks.sort((a, b) => (b.p * b.i) - (a.p * a.i));
+  const tb = document.querySelector("#riskTable tbody");
+  tb.innerHTML = risks.map(r => {
+    const s = r.p * r.i;
+    const niv = s >= 12 ? '<span class="pill pill-danger">Critique</span>' :
+                s >= 6  ? '<span class="pill pill-warn">Majeur</span>' :
+                          '<span class="pill pill-ok">Modéré</span>';
+    return `<tr><td>${r.nom}</td><td>${r.p}</td><td>${r.i}</td><td><strong>${s}</strong></td><td>${niv}</td><td>${r.mesure}</td></tr>`;
+  }).join("");
+}
+function addRisk() {
+  const nom = document.getElementById("r_nom").value.trim();
+  const p = Math.min(4, Math.max(1, +document.getElementById("r_prob").value || 1));
+  const i = Math.min(4, Math.max(1, +document.getElementById("r_imp").value || 1));
+  const mesure = document.getElementById("r_mesure").value.trim() || "À préciser";
+  if (!nom) return toast("Indique le nom du risque");
+  risks.push({ nom, p, i, mesure });
+  document.getElementById("r_nom").value = "";
+  document.getElementById("r_mesure").value = "";
+  renderRisks();
+}
+function clearRisks() { risks = []; renderRisks(); }
+function copyRisks() {
+  if (!risks.length) return toast("Ajoute au moins un risque");
+  let txt = "Risque\tProbabilité\tImpact\tScore\tNiveau\tMesure de maîtrise\n";
+  risks.forEach(r => {
+    const s = r.p * r.i;
+    const niv = s >= 12 ? "Critique" : s >= 6 ? "Majeur" : "Modéré";
+    txt += `${r.nom}\t${r.p}\t${r.i}\t${s}\t${niv}\t${r.mesure}\n`;
+  });
+  navigator.clipboard.writeText(txt);
+  toast("Tableau de criticité copié (prêt pour Word/Excel) !");
+}
+
+/* ===================== DECLARATION IA ===================== */
+function copyIADeclaration() {
+  const outils = document.getElementById("ia_outils").value.trim();
+  const edc = document.getElementById("ia_edc").value;
+  const prompts = document.getElementById("ia_prompts").value.trim() || "- [À compléter avec les prompts utilisés]";
+  const repris = document.getElementById("ia_repris").value.trim() || "- [À compléter avec les éléments repris]";
+  const reflex = document.getElementById("ia_reflex").value.trim() || "- [À compléter : vérifications chiffrées, corrections et éléments exclus]";
+
+  const out = `DÉCLARATION D'UTILISATION DE L'INTELLIGENCE ARTIFICIELLE — ${edc}
+Outil(s) mobilisé(s) : ${outils}
+
+1. Prompts rédigés :
+${prompts}
+
+2. Éléments générés par l'IA et repris dans la copie :
+${repris}
+
+3. Analyse réflexive (éléments vérifiés, corrigés et exclus) :
+${reflex}
+`;
+  navigator.clipboard.writeText(out);
+  toast("Déclaration IA copiée pour Word !");
+}
+
+/* ===================== TIMER 3H ===================== */
+let totalSec = 3 * 3600;
+let timerInt = null;
+function updateTimerUI() {
+  const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+  const s = String(totalSec % 60).padStart(2, "0");
+  const disp = document.getElementById("timerDisplay");
+  const phase = document.getElementById("timerPhase");
+  disp.textContent = `${h}:${m}:${s}`;
+  disp.classList.remove("warn", "danger");
+  if (totalSec <= 900) {
+    disp.classList.add("danger");
+    phase.textContent = "🚨 DÉPÔT PROCERTIF + CAPTURE !";
+  } else if (totalSec <= 2100) {
+    disp.classList.add("warn");
+    phase.textContent = "Relecture PDF + Déclaration IA";
+  } else if (totalSec <= 9900) {
+    phase.textContent = "Phase 2 : Production Excel/Word";
+  } else {
+    phase.textContent = "Phase 1 : Cadrage & Annexe";
+  }
+}
+document.getElementById("timerToggle").addEventListener("click", function() {
+  if (timerInt) {
+    clearInterval(timerInt); timerInt = null;
+    this.textContent = "▶ Reprendre";
+  } else {
+    timerInt = setInterval(() => {
+      if (totalSec > 0) { totalSec--; updateTimerUI(); }
+      else { clearInterval(timerInt); timerInt = null; alert("⏰ Fin des 3 heures !"); }
+    }, 1000);
+    this.textContent = "⏸ Pause";
+  }
+});
+document.getElementById("timerReset").addEventListener("click", () => {
+  clearInterval(timerInt); timerInt = null;
+  totalSec = 3 * 3600;
+  document.getElementById("timerToggle").textContent = "▶ Start";
+  updateTimerUI();
+});
+
+/* ===================== GLOBAL SEARCH (Ctrl+K) ===================== */
+const searchInput = document.getElementById("globalSearch");
+const srBox = document.getElementById("searchResults");
+
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    searchInput.focus();
+  }
+});
+
+searchInput.addEventListener("input", () => {
+  const q = searchInput.value.trim().toLowerCase();
+  if (q.length < 2) { srBox.style.display = "none"; return; }
+  const hits = [];
+  VEILLE_DATA.forEach(v => {
+    if ((v.titre + " " + v.old + " " + v.now + " " + v.tag).toLowerCase().includes(q)) {
+      hits.push({ title: "⚡ " + v.titre, sub: v.now, action: () => openTab("veille") });
+    }
+  });
+  Object.entries(EDC_DATA).forEach(([k, d]) => {
+    const blob = [d.code, d.titre, ...d.pieges, ...d.checklist].join(" ").toLowerCase();
+    if (blob.includes(q)) {
+      hits.push({ title: "🎯 " + d.code + " · " + d.titre, sub: d.pieges[0], action: () => openTab(k) });
+    }
+  });
+  DOCS_DATA.forEach(d => {
+    if ((d.titre + " " + d.desc).toLowerCase().includes(q)) {
+      hits.push({ title: "📄 " + d.titre, sub: d.desc, action: () => openTab("biblio") });
+    }
+  });
+  if (!hits.length) {
+    srBox.innerHTML = `<div class="muted">Aucun résultat pour « ${q} ».</div>`;
+  } else {
+    srBox.innerHTML = `<div class="flex-between" style="margin-bottom:8px;"><strong>${hits.length} résultat(s)</strong><button class="btn-sm" onclick="srBox.style.display='none'">Fermer</button></div>` +
+      hits.slice(0, 8).map((h, i) => `
+        <div class="sr-item">
+          <div><strong>${h.title}</strong><div class="muted">${h.sub.slice(0, 130)}...</div></div>
+          <button class="btn-sm btn-primary" onclick="window._srHits[${i}]()">Ouvrir</button>
+        </div>
+      `).join("");
+    window._srHits = hits.map(h => () => { h.action(); srBox.style.display = "none"; });
+  }
+  srBox.style.display = "block";
+});
+
+/* ===================== THEME ===================== */
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+});
+
+/* ===================== INIT ===================== */
+renderChecklist("procertifChecklist", "procertif", PROCERTIF_ITEMS);
+renderEDCs();
+renderVeille();
+filterDocs("all");
+calcFinance();
+updateTimerUI();
+</script>
+</body>
+</html>
