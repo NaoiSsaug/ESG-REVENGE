@@ -367,6 +367,45 @@
     }
     .muted { color: var(--muted); font-size: 0.86rem; }
     .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .planb-banner {
+      background: rgba(245,158,11,0.12);
+      border: 1px solid var(--warn);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+    .planb-banner h3 { margin: 0 0 8px 0; color: var(--warn); font-size: 1rem; }
+    .planb-steps { margin: 0; padding-left: 20px; }
+    .planb-steps li { margin-bottom: 5px; }
+    .ine-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .ine-bar input {
+      max-width: 220px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .save-status {
+      font-size: 0.78rem;
+      color: var(--accent-2);
+      font-weight: 600;
+    }
+    .del-row-btn {
+      padding: 2px 7px;
+      font-size: 0.78rem;
+      color: var(--danger);
+      border-color: rgba(239,68,68,0.4);
+    }
   </style>
 </head>
 <body>
@@ -418,6 +457,13 @@
       (3) <strong>Dépôt Procertif à H-15 min</strong> avec nommage exact <code>[INE]_ECGA37_EDCx.pdf</code> + capture d’écran de confirmation.
     </div>
 
+    <div class="ine-bar">
+      <strong>🪪 Mon N° INE (stocké uniquement sur ce PC) :</strong>
+      <input type="text" id="ineInput" placeholder="Ex: 1234567890A" oninput="saveINE()" autocomplete="off" />
+      <span id="inePreview" class="muted">Aperçu : <code>[VOTRE_INE]_ECGA37_EDCx.pdf</code></span>
+      <span class="save-status" id="ineSaved"></span>
+    </div>
+
     <div class="grid-2">
       <div class="card">
         <h2>🧭 Accès rapide aux 5 Cockpits d’épreuve</h2>
@@ -453,6 +499,18 @@
       </div>
     </div>
 
+    <div class="planb-banner">
+      <div class="flex-between">
+        <h3>🛟 Plan B Procertif — Protocole d’urgence en cas de plantage plateforme</h3>
+        <button class="btn-sm" onclick="copyPlanBMail()">📋 Copier mail d’urgence pré-rempli</button>
+      </div>
+      <ol class="planb-steps">
+        <li><strong>Capture d’écran horodatée immédiate :</strong> faire un screenshot plein écran montrant le message d’erreur Procertif <em>ET l’heure Windows</em> en bas à droite.</li>
+        <li><strong>Appel surveillant avant la fin du chrono :</strong> lever la main tout de suite pour faire constater l’incident officiellement.</li>
+        <li><strong>Envoi de secours par mail dans la minute :</strong> transmettre le PDF + l’Excel + la capture d’écran à l’attaché de promotion / scolarité ESG Finance (utiliser le bouton ci-dessus).</li>
+      </ol>
+    </div>
+
     <div class="card">
       <h2>✅ Checklist bloquante des 20 dernières minutes (avant dépôt Procertif)</h2>
       <div id="procertifChecklist"></div>
@@ -484,7 +542,7 @@
     <div class="grid-2">
       <!-- Calculateur Finance -->
       <div class="card">
-        <h2>🧮 Calculateur Express Finance (Bloc 1 · EDC1/2/3)</h2>
+        <div class="flex-between"><h2 style="margin:0;">🧮 Calculateur Express Finance (Bloc 1 · EDC1/2/3)</h2><button class="btn-sm" onclick="resetFinance()">↺ Reset</button></div>
         <p class="muted">Saisis tes montants en k€ pour revérifier instantanément tes ratios Excel.</p>
         <div class="form-grid">
           <div><label>CA HT (k€)</label><input type="number" id="f_ca" value="5000" oninput="calcFinance()"></div>
@@ -515,7 +573,7 @@
           <button class="btn-sm" onclick="clearRisks()">🗑️ Vider</button>
         </div>
         <table id="riskTable">
-          <thead><tr><th>Risque</th><th>P</th><th>I</th><th>Score</th><th>Niveau</th><th>Maîtrise</th></tr></thead>
+          <thead><tr><th>Risque</th><th>P</th><th>I</th><th>Score</th><th>Niveau</th><th>Maîtrise</th><th></th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -523,7 +581,7 @@
 
     <!-- Générateur Déclaration IA -->
     <div class="card">
-      <h2>🤖 Générateur « Déclaration IA 3 points » (Obligatoire sur les 5 EDC)</h2>
+      <div class="flex-between"><h2 style="margin:0;">🤖 Générateur « Déclaration IA 3 points » (Obligatoire sur les 5 EDC)</h2><span id="iaSaveStatus" class="save-status">💾 Auto-sauvegarde active</span></div>
       <p class="muted">Remplis au fil de l’épreuve, puis clique sur Copier pour coller un bloc irréprochable en fin de copie Word.</p>
       <div class="form-grid">
         <div>
@@ -555,8 +613,9 @@
           <textarea id="ia_reflex" placeholder="- Vérifié : recalcul manuel de tous les ratios dans Excel&#10;- Corrigé : adaptation des dates aux contraintes du sujet&#10;- Exclu : recommandations génériques hors contexte de l'entreprise"></textarea>
         </div>
       </div>
-      <div style="margin-top:12px;">
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn-success" onclick="copyIADeclaration()">📋 Copier la Déclaration IA formatée pour Word</button>
+        <button class="btn-sm" onclick="resetIADeclaration()">🗑️ Réinitialiser pour une nouvelle épreuve</button>
       </div>
     </div>
     <!-- Aide-mémoire Formules Excel FR -->
@@ -794,7 +853,7 @@ const DOCS_DATA = [
   { cat: "blanc", bloc: "Bloc 1", titre: "🧪 Sujet Blanc n°4 — EDC1 (Diagnostic Stratégique & Cartographie des Risques · 3h)", file: "SUJET_BLANC_04_BLOC1_EDC1_RNCP37515.pdf", desc: "Simulation complète 3h : grille d'entretien, 6 cycles nommés, matrice de criticité, facturation élec. 2026, BMC et plan d'actions." },
   { cat: "blanc", bloc: "Bloc 1", titre: "🧪 Sujet Blanc n°5 — EDC2 (Structuration Data, TDB & Analyse Financière · 3h)", file: "SUJET_BLANC_05_BLOC1_EDC2_RNCP37515.pdf", desc: "Simulation complète 3h : nettoyage base CSV, TDB dynamique Excel, liquidité/BFR, PCG 2026 (L123-14 vs L123-18) et anomalies comptables." },
   { cat: "blanc", bloc: "Bloc 1", titre: "📂 Base CSV Brute — EDC2 Blanc n°5 (à nettoyer sous Excel)", file: "BASE_VENTES_CLIENTS_EDC2_BLANC5.csv", desc: "Jeu de données brut avec doublons, formats incohérents, champ manquant et montant aberrant (9 999 999) pour l'épreuve blanche EDC2." },
-  { cat: "localOnly", bloc: "Local", titre: "Index complet des fichiers (PC local uniquement)", file: "LISTE DES FICHIERS.xlsx", desc: "Accessible uniquement depuis le dossier local ESG-REVENGE sur le PC d'Ornella (exclu de GitHub par sécurité)." },
+  { cat: "localOnly", bloc: "Local", titre: "Index complet des fichiers (PC local uniquement)", file: "LISTE DES FICHIERS.xlsx", desc: "Accessible uniquement depuis le dossier local ESG-REVENGE sur le PC local (exclu de GitHub par sécurité)." },
   { cat: "web", bloc: "Officiel", titre: "France Compétences — Fiche RNCP 37515", url: "https://www.francecompetences.fr/recherche/rncp/37515/", desc: "Référentiel officiel des compétences et critères d'évaluation." },
   { cat: "web", bloc: "Bloc 1", titre: "ANC — Plan Comptable Général (PCG 2026)", url: "https://www.anc.gouv.fr/", desc: "Texte officiel du PCG consolidé et règlements ANC 2022-06 / 2026-04." },
   { cat: "web", bloc: "Bloc 1", titre: "CNIL — RGPD (art. 32, 33, 83) & AI Act", url: "https://www.cnil.fr/", desc: "Fiches pratiques sécurité, violation 72h, recrutement 2 ans et IA." },
@@ -919,6 +978,13 @@ function renderEDCs() {
           ${resBtns}
           <a class="btn btn-sm" href="./GABARIT_COPIE_WORD_RNCP37515.docx" download>📝 Gabarit Word</a>
         </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+          <span class="muted"><strong>Nommage officiel :</strong></span>
+          <button class="btn-sm" onclick="copyFileName('${d.code}','pdf')">🏷️ Copier nom PDF</button>
+          <button class="btn-sm" onclick="copyFileName('${d.code}','xlsx')">🏷️ Copier nom Excel</button>
+          ${d.code === 'EDC3' ? `<button class="btn-sm" onclick="copyFileName('${d.code}','pptx')">🏷️ Copier nom PPT</button>` : ''}
+          <code class="ine-edc-preview muted" data-edc="${d.code}" style="font-size:0.8rem;"></code>
+        </div>
       </div>
 
       <div class="grid-2">
@@ -998,16 +1064,130 @@ function filterDocs(cat) {
   }).join("");
 }
 
-/* ===================== FINANCE CALC ===================== */
-function calcFinance() {
-  const ca = +document.getElementById("f_ca").value || 0;
-  const achats = +document.getElementById("f_achats").value || 0;
-  const ebe = +document.getElementById("f_ebe").value || 0;
-  const rn = +document.getElementById("f_rn").value || 0;
-  const stocks = +document.getElementById("f_stocks").value || 0;
-  const clients = +document.getElementById("f_clients").value || 0;
-  const fourn = +document.getElementById("f_fourn").value || 0;
-  const tva = 1 + ((+document.getElementById("f_tva").value || 20) / 100);
+/* ===================== INE & PLAN B PROCERTIF ===================== */
+function cleanINE(raw) {
+  let v = (raw || "").trim().toUpperCase().replace(/\s+/g, "");
+  v = v.replace(/^_?INE_?/i, "");
+  return v;
+}
+
+function getINE() {
+  return cleanINE(localStorage.getItem("esg_ine_v1") || "");
+}
+
+function updateINEPreviews() {
+  const ine = getINE();
+  const display = ine || "[VOTRE_INE]";
+  const prev = document.getElementById("inePreview");
+  if (prev) {
+    prev.innerHTML = `Aperçu : <code>${display}_ECGA37_EDCx.pdf</code>`;
+  }
+  document.querySelectorAll(".ine-edc-preview").forEach(el => {
+    const code = el.dataset.edc;
+    el.textContent = `${display}_ECGA37_${code}.pdf`;
+  });
+}
+
+function saveINE() {
+  const inp = document.getElementById("ineInput");
+  const cleaned = cleanINE(inp.value);
+  localStorage.setItem("esg_ine_v1", cleaned);
+  const st = document.getElementById("ineSaved");
+  if (st) st.textContent = cleaned ? "💾 Enregistré localement" : "";
+  updateINEPreviews();
+}
+
+function loadINE() {
+  const saved = getINE();
+  const inp = document.getElementById("ineInput");
+  if (inp && saved) {
+    inp.value = saved;
+    const st = document.getElementById("ineSaved");
+    if (st) st.textContent = "💾 Chargé depuis ce PC";
+  }
+  updateINEPreviews();
+}
+
+function copyFileName(edcCode, ext) {
+  const ine = getINE();
+  if (!ine) {
+    toast("⚠️ Saisis d'abord ton N° INE sur le Tableau de bord !");
+    openTab("dashboard");
+    setTimeout(() => {
+      const inp = document.getElementById("ineInput");
+      if (inp) inp.focus();
+    }, 150);
+    return;
+  }
+  const fname = `${ine}_ECGA37_${edcCode}.${ext}`;
+  navigator.clipboard.writeText(fname);
+  toast(`Copié : ${fname}`);
+}
+
+function copyPlanBMail() {
+  const ine = getINE() || "[VOTRE_INE]";
+  const now = new Date();
+  const heure = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const dateStr = now.toLocaleDateString("fr-FR");
+  const mail = `Objet : ${ine} — Incident dépôt Procertif — RNCP 37515 (ECGA37)
+
+Bonjour,
+
+Lors du dépôt de ma copie sur Procertif ce ${dateStr} à ${heure}, la plateforme a rencontré un blocage technique (capture d'écran horodatée en pièce jointe), immédiatement constaté avec le surveillant de salle.
+
+Afin de garantir la traçabilité de mon rendu dans le temps réglementaire, vous trouverez en pièces jointes mes livrables définitifs au format attendu :
+- ${ine}_ECGA37_EDCx.pdf
+- ${ine}_ECGA37_EDCx.xlsx
+
+Je reste à votre disposition pour toute confirmation.
+
+Cordialement,
+[Prénom NOM]
+INE : ${ine}
+`;
+  navigator.clipboard.writeText(mail);
+  toast("Modèle de mail d'urgence copié !");
+}
+
+/* ===================== FINANCE CALC (AUTO-SAVED) ===================== */
+const FIN_DEFAULTS = {
+  f_ca: 5000, f_achats: 2200, f_ebe: 650, f_rn: 310,
+  f_stocks: 420, f_clients: 950, f_fourn: 540, f_tva: 20
+};
+
+function loadFinance() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("esg_fin_v1") || "null");
+    if (saved) {
+      Object.entries(saved).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined) el.value = val;
+      });
+    }
+  } catch (e) {}
+  calcFinance(false);
+}
+
+function resetFinance() {
+  localStorage.removeItem("esg_fin_v1");
+  Object.entries(FIN_DEFAULTS).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  });
+  calcFinance(false);
+  toast("Calculateur réinitialisé");
+}
+
+function calcFinance(shouldSave = true) {
+  const vals = {};
+  Object.keys(FIN_DEFAULTS).forEach(id => {
+    vals[id] = +document.getElementById(id).value || 0;
+  });
+  if (shouldSave) {
+    localStorage.setItem("esg_fin_v1", JSON.stringify(vals));
+  }
+  const { f_ca: ca, f_achats: achats, f_ebe: ebe, f_rn: rn, f_stocks: stocks, f_clients: clients, f_fourn: fourn, f_tva } = vals;
+  const tva = 1 + ((f_tva || 20) / 100);
 
   const bfr = stocks + clients - fourn;
   const bfrJ = ca > 0 ? (bfr / ca) * 365 : 0;
@@ -1028,17 +1208,31 @@ function calcFinance() {
   `;
 }
 
-/* ===================== RISKS MATRIX ===================== */
+/* ===================== RISKS MATRIX (AUTO-SAVED) ===================== */
 let risks = [];
+function loadRisks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("esg_risks_v1") || "[]");
+    if (Array.isArray(saved)) risks = saved;
+  } catch (e) { risks = []; }
+  renderRisks();
+}
+function saveRisks() {
+  localStorage.setItem("esg_risks_v1", JSON.stringify(risks));
+}
 function renderRisks() {
   risks.sort((a, b) => (b.p * b.i) - (a.p * a.i));
   const tb = document.querySelector("#riskTable tbody");
-  tb.innerHTML = risks.map(r => {
+  if (!risks.length) {
+    tb.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center;">Aucun risque ajouté (sauvegarde auto active).</td></tr>`;
+    return;
+  }
+  tb.innerHTML = risks.map((r, idx) => {
     const s = r.p * r.i;
     const niv = s >= 12 ? '<span class="pill pill-danger">Critique</span>' :
                 s >= 6  ? '<span class="pill pill-warn">Majeur</span>' :
                           '<span class="pill pill-ok">Modéré</span>';
-    return `<tr><td>${r.nom}</td><td>${r.p}</td><td>${r.i}</td><td><strong>${s}</strong></td><td>${niv}</td><td>${r.mesure}</td></tr>`;
+    return `<tr><td>${r.nom}</td><td>${r.p}</td><td>${r.i}</td><td><strong>${s}</strong></td><td>${niv}</td><td>${r.mesure}</td><td style="text-align:center;"><button class="del-row-btn" onclick="removeRisk(${idx})" title="Supprimer">✕</button></td></tr>`;
   }).join("");
 }
 function addRisk() {
@@ -1050,9 +1244,22 @@ function addRisk() {
   risks.push({ nom, p, i, mesure });
   document.getElementById("r_nom").value = "";
   document.getElementById("r_mesure").value = "";
+  saveRisks();
   renderRisks();
 }
-function clearRisks() { risks = []; renderRisks(); }
+function removeRisk(idx) {
+  risks.splice(idx, 1);
+  saveRisks();
+  renderRisks();
+}
+function clearRisks() {
+  if (!risks.length) return;
+  if (!confirm("Vider toute la matrice de criticité ?")) return;
+  risks = [];
+  saveRisks();
+  renderRisks();
+  toast("Matrice vidée");
+}
 function copyRisks() {
   if (!risks.length) return toast("Ajoute au moins un risque");
   let txt = "Risque\tProbabilité\tImpact\tScore\tNiveau\tMesure de maîtrise\n";
@@ -1065,8 +1272,56 @@ function copyRisks() {
   toast("Tableau de criticité copié (prêt pour Word/Excel) !");
 }
 
-/* ===================== DECLARATION IA ===================== */
+/* ===================== DECLARATION IA (AUTO-SAVED) ===================== */
+const IA_FIELDS = ["ia_outils", "ia_edc", "ia_prompts", "ia_repris", "ia_reflex"];
+
+function saveIADeclaration() {
+  const data = {};
+  IA_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) data[id] = el.value;
+  });
+  localStorage.setItem("esg_ia_v1", JSON.stringify(data));
+  const st = document.getElementById("iaSaveStatus");
+  if (st) {
+    const h = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    st.textContent = `💾 Sauvegardé à ${h}`;
+  }
+}
+
+function loadIADeclaration() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("esg_ia_v1") || "null");
+    if (saved) {
+      IA_FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && saved[id] !== undefined) el.value = saved[id];
+      });
+    }
+  } catch (e) {}
+  IA_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("input", saveIADeclaration);
+      el.addEventListener("change", saveIADeclaration);
+    }
+  });
+}
+
+function resetIADeclaration() {
+  if (!confirm("Effacer les champs de la Déclaration IA pour une nouvelle épreuve ?")) return;
+  localStorage.removeItem("esg_ia_v1");
+  document.getElementById("ia_outils").value = "Gemini (Notebook RNCP 37515) et Claude Pro";
+  document.getElementById("ia_prompts").value = "";
+  document.getElementById("ia_repris").value = "";
+  document.getElementById("ia_reflex").value = "";
+  const st = document.getElementById("iaSaveStatus");
+  if (st) st.textContent = "💾 Auto-sauvegarde active";
+  toast("Déclaration IA réinitialisée");
+}
+
 function copyIADeclaration() {
+  saveIADeclaration();
   const outils = document.getElementById("ia_outils").value.trim();
   const edc = document.getElementById("ia_edc").value;
   const prompts = document.getElementById("ia_prompts").value.trim() || "- [À compléter avec les prompts utilisés]";
@@ -1089,9 +1344,20 @@ ${reflex}
   toast("Déclaration IA copiée pour Word !");
 }
 
-/* ===================== TIMER 3H ===================== */
+/* ===================== TIMER 3H (PERSISTENT) ===================== */
+const TIMER_KEY = "esg_timer_v1";
 let totalSec = 3 * 3600;
+let timerEndAt = null;
 let timerInt = null;
+
+function saveTimerState(running) {
+  localStorage.setItem(TIMER_KEY, JSON.stringify({
+    remainingSec: totalSec,
+    running: !!running,
+    endAt: running ? timerEndAt : null
+  }));
+}
+
 function updateTimerUI() {
   const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
   const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
@@ -1112,21 +1378,67 @@ function updateTimerUI() {
     phase.textContent = "Phase 1 : Cadrage & Annexe";
   }
 }
+
+function startTimerLoop() {
+  if (timerInt) clearInterval(timerInt);
+  timerEndAt = Date.now() + totalSec * 1000;
+  saveTimerState(true);
+  document.getElementById("timerToggle").textContent = "⏸ Pause";
+  timerInt = setInterval(() => {
+    const left = Math.max(0, Math.round((timerEndAt - Date.now()) / 1000));
+    totalSec = left;
+    updateTimerUI();
+    if (totalSec <= 0) {
+      clearInterval(timerInt);
+      timerInt = null;
+      saveTimerState(false);
+      document.getElementById("timerToggle").textContent = "▶ Start";
+      alert("⏰ Fin des 3 heures !");
+    }
+  }, 500);
+}
+
+function loadTimerState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TIMER_KEY) || "null");
+    if (!saved) { updateTimerUI(); return; }
+    if (saved.running && saved.endAt) {
+      const left = Math.max(0, Math.round((saved.endAt - Date.now()) / 1000));
+      totalSec = left;
+      updateTimerUI();
+      if (totalSec > 0) {
+        startTimerLoop();
+      } else {
+        saveTimerState(false);
+      }
+    } else if (typeof saved.remainingSec === "number") {
+      totalSec = Math.max(0, Math.min(3 * 3600, saved.remainingSec));
+      updateTimerUI();
+      if (totalSec < 3 * 3600 && totalSec > 0) {
+        document.getElementById("timerToggle").textContent = "▶ Reprendre";
+      }
+    }
+  } catch (e) { updateTimerUI(); }
+}
+
 document.getElementById("timerToggle").addEventListener("click", function() {
   if (timerInt) {
-    clearInterval(timerInt); timerInt = null;
+    clearInterval(timerInt);
+    timerInt = null;
+    saveTimerState(false);
     this.textContent = "▶ Reprendre";
   } else {
-    timerInt = setInterval(() => {
-      if (totalSec > 0) { totalSec--; updateTimerUI(); }
-      else { clearInterval(timerInt); timerInt = null; alert("⏰ Fin des 3 heures !"); }
-    }, 1000);
-    this.textContent = "⏸ Pause";
+    if (totalSec <= 0) totalSec = 3 * 3600;
+    startTimerLoop();
   }
 });
+
 document.getElementById("timerReset").addEventListener("click", () => {
-  clearInterval(timerInt); timerInt = null;
+  if (totalSec < 3 * 3600 && !confirm("Réinitialiser le chrono à 03:00:00 ?")) return;
+  clearInterval(timerInt);
+  timerInt = null;
   totalSec = 3 * 3600;
+  localStorage.removeItem(TIMER_KEY);
   document.getElementById("timerToggle").textContent = "▶ Start";
   updateTimerUI();
 });
@@ -1177,10 +1489,16 @@ searchInput.addEventListener("input", () => {
   srBox.style.display = "block";
 });
 
-/* ===================== THEME ===================== */
+/* ===================== THEME (PERSISTENT) ===================== */
+const savedTheme = localStorage.getItem("esg_theme_v1");
+if (savedTheme === "light" || savedTheme === "dark") {
+  document.documentElement.setAttribute("data-theme", savedTheme);
+}
 document.getElementById("themeToggle").addEventListener("click", () => {
   const cur = document.documentElement.getAttribute("data-theme");
-  document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("esg_theme_v1", next);
 });
 
 /* ===================== INIT ===================== */
@@ -1188,8 +1506,12 @@ renderChecklist("procertifChecklist", "procertif", PROCERTIF_ITEMS);
 renderEDCs();
 renderVeille();
 filterDocs("all");
-calcFinance();
-updateTimerUI();
+loadINE();
+loadFinance();
+loadRisks();
+loadIADeclaration();
+loadTimerState();
+
 </script>
 </body>
 </html>
