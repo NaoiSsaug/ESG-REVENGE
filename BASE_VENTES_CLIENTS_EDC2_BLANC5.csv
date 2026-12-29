@@ -1,0 +1,23 @@
+ID_Facture;Date_Facture;Client;Region;Offre;Montant_HT;Cout_Direct_HT;Statut_Paiement;Jours_Retard
+FAC-2026-001;12/01/2026;Alpha Industrie;Hauts-de-France;Infogérance;45000;22000;Payée;0
+FAC-2026-002;15/01/2026;  beta logistique ;hauts de france;Cybersécurité;32000;14000;Payée;0
+FAC-2026-002;15/01/2026;  beta logistique ;hauts de france;Cybersécurité;32000;14000;Payée;0
+FAC-2026-003;2026-02-04;Gamma Santé;Île-de-France;Cloud Privé;68000;31000;En retard;75
+FAC-2026-004;18/02/2026;Delta Retail;Ile de France;Infogérance;54000;29000;Payée;0
+FAC-2026-005;03/03/2026;Epsilon Tech;Auvergne-Rhône-Alpes;Cybersécurité;41500;17500;En retard;92
+FAC-2026-006;14/03/2026;Zeta Energie;Hauts-de-France;Cloud Privé;79000;36000;Payée;0
+FAC-2026-007;29/03/2026;Alpha Industrie;Hauts-de-France;Cybersécurité;-15000;0;Avoir;0
+FAC-2026-008;05/04/2026;Eta Distribution;Grand Est;Infogérance;38000;21000;;65
+FAC-2026-009;19/04/2026;Theta Pharma;Île-de-France;Cloud Privé;92000;41000;En retard;84
+FAC-2026-010;02/05/2026;Iota Transports;Hauts-de-France;Infogérance;47000;25000;Payée;0
+FAC-2026-011;17/05/2026;Kappa Finance;ILE-DE-FRANCE;Cybersécurité;63000;24000;En retard;68
+FAC-2026-012;2026/06/01;Lambda Agro;Grand Est;Cloud Privé;51000;23500;Payée;0
+FAC-2026-013;14/06/2026;Mu Services;Auvergne-Rhône-Alpes;Infogérance;29500;16000;Payée;0
+FAC-2026-014;28/06/2026;Nu Construction;Hauts-de-France;Cybersécurité;44000;19000;En retard;110
+FAC-2026-015;09/07/2026;Xi Mobilité;Île-de-France;Cloud Privé;85000;39000;Payée;0
+FAC-2026-015;09/07/2026;Xi Mobilité;Île-de-France;Cloud Privé;85000;39000;Payée;0
+FAC-2026-016;22/07/2026;Omicron Textile;Hauts-de-France;Infogérance;36000;19500;En retard;72
+FAC-2026-017;11/08/2026;Pi Chimie;Auvergne-Rhône-Alpes;Cybersécurité;59000;26000;Payée;0
+FAC-2026-018;04/09/2026;Rho Médical;Île-de-France;Cloud Privé;9999999;32000;En retard;45
+FAC-2026-019;19/09/2026;Sigma Luxe;Ile de France;Cybersécurité;74000;28000;Payée;0
+FAC-2026-020;08/10/2026;Tau Logistique;Grand Est;Infogérance;42000;23000;En retard;64
