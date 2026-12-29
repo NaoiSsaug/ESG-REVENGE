@@ -435,6 +435,9 @@
           <a class="btn btn-primary" href="SUJET_BLANC_01_BLOC4_EDC5_RNCP37515.pdf" target="_blank">🧪 Sujet Blanc n°1 (EDC5)</a>
           <a class="btn btn-primary" href="Sujet%20Blanc%20n%C2%B02%20%E2%80%94%20Bloc%204%20%C2%B7%20EDC6%20(Comp%C3%A9tences,%20Agile%20%26%20Diversit%C3%A9).pdf" target="_blank">🧪 Sujet Blanc n°2 (EDC6)</a>
           <a class="btn btn-primary" href="Sujet%20Blanc%20n%C2%B03%20%E2%80%94%20Bloc%201%20%C2%B7%20EDC3%20(Pr%C3%A9visionnel%203%20Ans,%20Arbitrage,%20RSE%20%26%20RGPD).pdf" target="_blank">🧪 Sujet Blanc n°3 (EDC3)</a>
+          <a class="btn btn-primary" href="SUJET_BLANC_04_BLOC1_EDC1_RNCP37515.pdf" target="_blank">🧪 Sujet Blanc n°4 (EDC1)</a>
+          <a class="btn btn-primary" href="SUJET_BLANC_05_BLOC1_EDC2_RNCP37515.pdf" target="_blank">🧪 Sujet Blanc n°5 (EDC2)</a>
+          <a class="btn btn-success" href="BASE_VENTES_CLIENTS_EDC2_BLANC5.csv" download>📂 Base CSV EDC2 (Blanc 5)</a>
         </div>
       </div>
 
@@ -584,7 +587,7 @@
           <button class="btn-sm btn-primary" onclick="filterDocs('all')">Tous</button>
           <button class="btn-sm" onclick="filterDocs('maitre')">⭐ 6 PDF Maîtres</button>
           <button class="btn-sm btn-success" onclick="filterDocs('gabarit')">📊 Gabarits</button>
-          <button class="btn-sm" onclick="filterDocs('blanc')">🧪 3 Sujets Blancs</button>
+          <button class="btn-sm" onclick="filterDocs('blanc')">🧪 5 Sujets Blancs (+ CSV)</button>
           <button class="btn-sm" onclick="filterDocs('b1')">Bloc 1</button>
           <button class="btn-sm" onclick="filterDocs('b4')">Bloc 4</button>
           <button class="btn-sm" onclick="filterDocs('web')">🌐 Sources officielles</button>
@@ -788,6 +791,9 @@ const DOCS_DATA = [
   { cat: "blanc", bloc: "Bloc 4", titre: "🧪 Sujet Blanc n°1 — EDC5 (Vélodys Distribution · 3h)", file: "SUJET_BLANC_01_BLOC4_EDC5_RNCP37515.pdf", desc: "Simulation complète 3h : plan de charge, congés/départ, KPIs chiffrés, recrutement, grille 100 % et veille 2026–2027." },
   { cat: "blanc", bloc: "Bloc 4", titre: "🧪 Sujet Blanc n°2 — EDC6 (Terralog SAS · 3h)", file: "Sujet Blanc n°2 — Bloc 4 · EDC6 (Compétences, Agile & Diversité).pdf", desc: "Simulation complète 3h : plan de développement des compétences (PDC vs CPF), EPP 2026, handicap/Agefiph et 6 étapes Payette & Champagne." },
   { cat: "blanc", bloc: "Bloc 1", titre: "🧪 Sujet Blanc n°3 — EDC3 (Atelier Verdure Gourmande · 3h)", file: "Sujet Blanc n°3 — Bloc 1 · EDC3 (Prévisionnel 3 Ans, Arbitrage, RSE & RGPD).pdf", desc: "Simulation complète 3h : PCG 2026 (791 supprimé), prévisionnel 3 ans, VAN/TRI, CSRD/VSME et chiffrage RGPD art. 83." },
+  { cat: "blanc", bloc: "Bloc 1", titre: "🧪 Sujet Blanc n°4 — EDC1 (Diagnostic Stratégique & Cartographie des Risques · 3h)", file: "SUJET_BLANC_04_BLOC1_EDC1_RNCP37515.pdf", desc: "Simulation complète 3h : grille d'entretien, 6 cycles nommés, matrice de criticité, facturation élec. 2026, BMC et plan d'actions." },
+  { cat: "blanc", bloc: "Bloc 1", titre: "🧪 Sujet Blanc n°5 — EDC2 (Structuration Data, TDB & Analyse Financière · 3h)", file: "SUJET_BLANC_05_BLOC1_EDC2_RNCP37515.pdf", desc: "Simulation complète 3h : nettoyage base CSV, TDB dynamique Excel, liquidité/BFR, PCG 2026 (L123-14 vs L123-18) et anomalies comptables." },
+  { cat: "blanc", bloc: "Bloc 1", titre: "📂 Base CSV Brute — EDC2 Blanc n°5 (à nettoyer sous Excel)", file: "BASE_VENTES_CLIENTS_EDC2_BLANC5.csv", desc: "Jeu de données brut avec doublons, formats incohérents, champ manquant et montant aberrant (9 999 999) pour l'épreuve blanche EDC2." },
   { cat: "localOnly", bloc: "Local", titre: "Index complet des fichiers (PC local uniquement)", file: "LISTE DES FICHIERS.xlsx", desc: "Accessible uniquement depuis le dossier local ESG-REVENGE sur le PC d'Ornella (exclu de GitHub par sécurité)." },
   { cat: "web", bloc: "Officiel", titre: "France Compétences — Fiche RNCP 37515", url: "https://www.francecompetences.fr/recherche/rncp/37515/", desc: "Référentiel officiel des compétences et critères d'évaluation." },
   { cat: "web", bloc: "Bloc 1", titre: "ANC — Plan Comptable Général (PCG 2026)", url: "https://www.anc.gouv.fr/", desc: "Texte officiel du PCG consolidé et règlements ANC 2022-06 / 2026-04." },
@@ -858,9 +864,45 @@ function resetChecklist(key) {
   toast("Checklist réinitialisée");
 }
 
+
+const EDC_RESOURCES = {
+  edc1: [
+    { label: "📄 Doc 2/6 (EDC1)", file: "Doc 2_6 — EDC1 (Bloc 1 · C2) Diagnostic Stratégique, Processus & Cartographie des Risques.pdf", cls: "" },
+    { label: "📊 Gabarit Excel B1", file: "GABARIT_BLOC1_FINANCE_RISQUES_RNCP37515.xlsx", cls: "btn-success", dl: true },
+    { label: "🧪 Sujet Blanc n°4 (EDC1)", file: "SUJET_BLANC_04_BLOC1_EDC1_RNCP37515.pdf", cls: "btn-primary" }
+  ],
+  edc2: [
+    { label: "📄 Doc 3/6 (EDC2)", file: "Doc 3_6 — EDC2 (Bloc 1 · C3 & C4) Structuration Data, Tableaux de Bord & Analyse Financière.pdf", cls: "" },
+    { label: "📊 Gabarit Excel B1", file: "GABARIT_BLOC1_FINANCE_RISQUES_RNCP37515.xlsx", cls: "btn-success", dl: true },
+    { label: "🧪 Sujet Blanc n°5 (EDC2)", file: "SUJET_BLANC_05_BLOC1_EDC2_RNCP37515.pdf", cls: "btn-primary" },
+    { label: "📂 Base CSV (Blanc 5)", file: "BASE_VENTES_CLIENTS_EDC2_BLANC5.csv", cls: "btn-success", dl: true }
+  ],
+  edc3: [
+    { label: "📄 Doc 4/6 (EDC3)", file: "Doc 4_6 — EDC3 (Bloc 1 · C5) Prévisionnel 3 Ans, Scénarios Stratégiques, RSE & RGPD.pdf", cls: "" },
+    { label: "📊 Gabarit Excel B1", file: "GABARIT_BLOC1_FINANCE_RISQUES_RNCP37515.xlsx", cls: "btn-success", dl: true },
+    { label: "📽️ Gabarit PPT EDC3", file: "GABARIT_PPT_DIRECTION_EDC3_RNCP37515.pptx", cls: "", dl: true },
+    { label: "🧪 Sujet Blanc n°3 (EDC3)", file: "Sujet Blanc n°3 — Bloc 1 · EDC3 (Prévisionnel 3 Ans, Arbitrage, RSE & RGPD).pdf", cls: "btn-primary" }
+  ],
+  edc5: [
+    { label: "📄 Doc 5/6 (EDC5)", file: "Doc 5_6 — EDC5 (Bloc 4 · C1 & C2) Plan de Charges, Objectifs SMART, KPIs & Recrutement.pdf", cls: "" },
+    { label: "📊 Gabarit Excel B4", file: "GABARIT_BLOC4_MANAGEMENT_RH_RNCP37515.xlsx", cls: "btn-success", dl: true },
+    { label: "🧪 Sujet Blanc n°1 (EDC5)", file: "SUJET_BLANC_01_BLOC4_EDC5_RNCP37515.pdf", cls: "btn-primary" }
+  ],
+  edc6: [
+    { label: "📄 Doc 6/6 (EDC6)", file: "Doc 6_6 — EDC6 (Bloc 4 · C3 & C4) Compétences, Conduite du Changement, Agile & Diversité.pdf", cls: "" },
+    { label: "📊 Gabarit Excel B4", file: "GABARIT_BLOC4_MANAGEMENT_RH_RNCP37515.xlsx", cls: "btn-success", dl: true },
+    { label: "🧪 Sujet Blanc n°2 (EDC6)", file: "Sujet Blanc n°2 — Bloc 4 · EDC6 (Compétences, Agile & Diversité).pdf", cls: "btn-primary" }
+  ]
+};
+
 function renderEDCs() {
   Object.entries(EDC_DATA).forEach(([key, d]) => {
     const sec = document.getElementById(key);
+    const resBtns = (EDC_RESOURCES[key] || []).map(r => {
+      const href = "./" + encodeURIComponent(r.file);
+      const attrs = r.dl ? 'download' : 'target="_blank" rel="noopener"';
+      return `<a class="btn btn-sm ${r.cls}" href="${href}" ${attrs}>${r.label}</a>`;
+    }).join("");
     sec.innerHTML = `
       <div class="card">
         <div class="flex-between">
@@ -872,6 +914,10 @@ function renderEDCs() {
             <button class="btn-primary btn-sm" onclick="copyPrompt('${key}')">📋 Copier le Prompt Express</button>
             <button class="btn-sm" onclick="openTab('outils')">🤖 Déclaration IA</button>
           </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+          ${resBtns}
+          <a class="btn btn-sm" href="./GABARIT_COPIE_WORD_RNCP37515.docx" download>📝 Gabarit Word</a>
         </div>
       </div>
 
